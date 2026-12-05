@@ -1,0 +1,63 @@
+/* talkboard/src/styles/tokens.css  (values come from the Figma "Style Guide" page) */
+:root {
+  --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-ur: 'Noto Naskh Arabic', 'Noto Nastaliq Urdu', 'Segoe UI', Tahoma, serif;
+
+  --text: #172d42;
+  --text-2: #526779;
+  --on-accent: #ffffff;
+  --bg: #f6f9fc;
+  --page: #e8eef4;
+  --surface: #ffffff;
+  --surface-selected: #eaf2ff;
+  --symbol-bg: #eef3f7;
+  --chip: #f0f4f8;
+  --icon-tint: #d3e4ff;
+  --border: #d7e1eb;
+  --accent: #175cd3;
+  --emg: #9d2424;
+  --emg-border: #e9b8b5;
+  --emg-surface: #fff0ee;
+  --emg-soft: #fff7f6;
+  --emg-divider: #d64d4d;
+  --scrim: rgba(23, 43, 66, 0.32);
+
+  --r-chip: 9px;
+  --r-small: 10px;
+  --r-control: 12px;
+  --r-panel: 14px;
+  --r-card: 16px;
+  --r-tile: 18px;
+  --bw: 1px;
+  --shadow-card: 0 2px 6px rgba(23, 45, 66, 0.04);
+  --focus: 0 0 0 3px rgba(23, 92, 211, 0.4);
+
+  --fs-title: 22px;
+  --fs-section: 20px;
+  --fs-symbol: 19px;
+  --fs-button: 16px;
+  --fs-body: 16px;
+  --fs-emg: 14px;
+  --fs-word: 14px;
+  --fs-caption: 13px;
+  --fs-over: 12px;
+
+  --scale: 1; /* set from the calibration result */
+}
+
+/* High contrast: set from Settings via <html data-contrast="high"> */
+[data-contrast='high'] {
+  --text: #000000;
+  --text-2: #1f2933;
+  --bg: #ffffff;
+  --border: #172d42;
+  --accent: #0b3d91;
+  --surface-selected: #dce8ff;
+  --symbol-bg: #e4eaf0;
+  --chip: #e4eaf0;
+  --emg: #7a0000;
+  --emg-border: #7a0000;
+  --emg-surface: #ffe4e0;
+  --emg-soft: #ffedea;
+  --bw: 2px;
+}
