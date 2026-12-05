@@ -167,7 +167,8 @@ Exact column names are in `supabase/01_tables.sql`.
 ## 10. Requirements and Phase 5 hints (Section 8)
 
 - Targets to test in Phase 5: time to first spoken message for a new user, taps to speak an emergency phrase (1 tap), accuracy and time of the touch check, caregiver adds a symbol without help.
-- Calibration levels: standard (1.00), comfortable (1.15), large (1.30), extra large (1.45), chosen from tap accuracy.
+- **Touch check method:** 10 circles (64 px) appear one at a time at fixed positions across the test area. The user taps each as soon as it appears. A tap outside the circle counts as a miss. Accuracy = taps on a circle ÷ all taps, so 0 misses = 100%, 1 = 91%, 2 = 83%, 5 = 67%, 10 = 50%. Average time to hit is also recorded.
+- **Button size from accuracy:** 90% or more: standard (1.00). 70 to 89%: comfortable (1.15). 50 to 69%: large (1.30). Below 50%: extra large (1.45). Stored in `calibration_results` (accuracy, avg_ms, misses, button_scale) and on the profile.
 
 ## 11. AI and credits (Section 1 declaration)
 

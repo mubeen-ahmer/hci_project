@@ -54,6 +54,7 @@ export default {
   calibration: {
     accept: 'محفوظ کریں اور آگے بڑھیں',
     accuracy: 'درستگی: {{value}}%',
+    how: 'درستگی سے مراد آپ کے ان ٹیپس کا تناسب ہے جو دائرے پر لگے۔',
     instruction: 'ہر دائرہ ظاہر ہوتے ہی اس پر ٹیپ کریں۔',
     progress: '{{total}} میں سے {{done}} ٹیپ',
     repeat: 'دوبارہ کریں',

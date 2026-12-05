@@ -54,6 +54,7 @@ export default {
   calibration: {
     accept: 'Save and continue',
     accuracy: 'Accuracy: {{value}}%',
+    how: 'Accuracy is the share of your taps that landed on a circle.',
     instruction: 'Tap each circle as soon as it appears.',
     progress: '{{done}} of {{total}} taps',
     repeat: 'Repeat',

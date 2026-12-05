@@ -5,13 +5,13 @@ import { useTranslation } from 'react-i18next'
 import Screen from '../components/Screen'
 import Button from '../components/Button'
 import Notice from '../components/Notice'
-import { IconCheck } from '../components/Icons'
-import { scoreCalibration, TARGET_COUNT } from '../lib/calibration'
+import { scoreCalibration, TARGET_COUNT, TARGET_POSITIONS } from '../lib/calibration'
 import { useAuthStore } from '../store/useAuthStore'
 import { useUiStore } from '../store/useUiStore'
 import * as api from '../lib/api'
 
-const fresh = () => Array(TARGET_COUNT).fill(false)
+const FIRST_DELAY = 900
+const NEXT_DELAY = 350
 
 export default function CalibrationPage() {
   const { t } = useTranslation()
@@ -21,42 +21,46 @@ export default function CalibrationPage() {
   const updateProfile = useAuthStore((s) => s.updateProfile)
   const showToast = useUiStore((s) => s.showToast)
 
-  const [done, setDone] = useState(fresh)
+  const [step, setStep] = useState(0)
+  const [run, setRun] = useState(0)
+  const [showing, setShowing] = useState(false)
   const [taps, setTaps] = useState([])
   const [misses, setMisses] = useState(0)
   const [result, setResult] = useState(null)
   const [saving, setSaving] = useState(false)
-  const last = useRef(performance.now())
+  const shownAt = useRef(0)
 
-  const count = done.filter(Boolean).length
+  useEffect(() => {
+    if (step >= TARGET_COUNT) return
+    const id = setTimeout(() => {
+      shownAt.current = performance.now()
+      setShowing(true)
+    }, step === 0 ? FIRST_DELAY : NEXT_DELAY)
+    return () => clearTimeout(id)
+  }, [step, run])
 
   useEffect(() => {
     if (taps.length === TARGET_COUNT) setResult(scoreCalibration({ taps, misses }))
   }, [taps, misses])
 
-  function hit(i, e) {
-    if (done[i] || result) return
-    const now = performance.now()
-    let offset = 0
-    if (e?.currentTarget) {
-      const r = e.currentTarget.getBoundingClientRect()
-      offset = Math.hypot(e.clientX - (r.left + r.width / 2), e.clientY - (r.top + r.height / 2))
-    }
-    setTaps((list) => [...list, { offset, ms: now - last.current }])
-    last.current = now
-    setDone((d) => d.map((v, j) => (j === i ? true : v)))
+  function hit() {
+    if (!showing) return
+    setTaps((list) => [...list, { ms: performance.now() - shownAt.current }])
+    setShowing(false)
+    setStep((s) => s + 1)
   }
 
   function missTap() {
-    if (!result) setMisses((m) => m + 1)
+    if (showing && !result) setMisses((m) => m + 1)
   }
 
   function repeat() {
-    setDone(fresh())
+    setStep(0)
+    setShowing(false)
     setTaps([])
     setMisses(0)
     setResult(null)
-    last.current = performance.now()
+    setRun((r) => r + 1)
   }
 
   async function accept() {
@@ -68,6 +72,8 @@ export default function CalibrationPage() {
     navigate(fromSettings ? '/caregiver/settings' : '/board', { replace: true })
   }
 
+  const position = showing ? TARGET_POSITIONS[step] : null
+
   return (
     <Screen title={t('calibration.title')} role={fromSettings ? undefined : t('setup.step', { n: 3 })}
       onBack={() => navigate(fromSettings ? '/caregiver/settings' : '/setup/profile')}
@@ -78,17 +84,17 @@ export default function CalibrationPage() {
         </div>
       }>
       <p className="cal-instruction">{t('calibration.instruction')}</p>
-      <p className="cal-progress" aria-live="polite">{t('calibration.progress', { done: count, total: TARGET_COUNT })}</p>
+      <p className="cal-progress" aria-live="polite">{t('calibration.progress', { done: taps.length, total: TARGET_COUNT })}</p>
       <div className="cal-area" onPointerDown={missTap}>
-        {done.map((isDone, i) => (
-          <button key={i} type="button" className={`cal-target${isDone ? ' cal-target--done' : ''}`}
-            aria-label={t('calibration.target', { n: i + 1 })}
-            onPointerDown={(e) => { e.stopPropagation(); hit(i, e) }}
-            onClick={(e) => { if (e.detail === 0) hit(i, null) }}>
-            {isDone && <IconCheck size={28} />}
-          </button>
-        ))}
+        {position && (
+          <button type="button" className="cal-target"
+            style={{ left: `${position[0]}%`, top: `${position[1]}%` }}
+            aria-label={t('calibration.target', { n: step + 1 })}
+            onPointerDown={(e) => { e.stopPropagation(); hit() }}
+            onClick={(e) => { if (e.detail === 0) hit() }} />
+        )}
       </div>
+      <p className="cal-note">{t('calibration.how')}</p>
       {result && (
         <Notice kind="success" title={t('calibration.accuracy', { value: result.accuracy })}>
           {t('calibration.size', { level: t(`calibration.levels.${result.level}`) })}
