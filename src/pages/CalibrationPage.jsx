@@ -75,7 +75,7 @@ export default function CalibrationPage() {
   const position = showing ? TARGET_POSITIONS[step] : null
 
   return (
-    <Screen title={t('calibration.title')} role={fromSettings ? undefined : t('setup.step', { n: 3 })}
+    <Screen title={t('calibration.title')} role={fromSettings ? undefined : t('setup.step', { n: 4 })}
       onBack={() => navigate(fromSettings ? '/caregiver/settings' : '/setup/profile')}
       footer={
         <div className="footer-actions">

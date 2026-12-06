@@ -7,7 +7,7 @@ This file holds the facts about the app so the report sections can be filled qui
 
 - **App:** Talk Board, an adaptive Urdu and English communication board for non-verbal users (CS3014, Phase 4).
 - **Users:** the person who communicates (taps symbols, speaks) and the caregiver (sets up, edits boards, reviews usage).
-- **Platform and frame size:** mobile-first web app and installable PWA. The layout is centred at a maximum width of 502 px to match the Phase 3 frames.
+- **Platform and frame size:** mobile-first web app and installable PWA. The phone layout is centred at a maximum width of 502 px to match the Phase 3 frames. From 768 px up (tablets, desktop) a wider layout is used: container up to 1100 px, larger type, 3 to 4 symbol columns, a larger message pad, larger emergency buttons and 4 or 5 columns on the place and emergency boards (`src/styles/responsive.css`).
 - **Languages:** English (LTR) and Urdu (RTL). Language is saved on the profile and remembered on the device.
 
 ### Changes since Phase 3 (Section 1)
@@ -50,6 +50,7 @@ This file holds the facts about the app so the report sections can be filled qui
 | Sign in / Create account | `/auth` | none | T1 |
 | Role and language | `/setup/role` | signed in | T1 |
 | Profile setup | `/setup/profile` | signed in | T1 |
+| Create caregiver PIN | `/setup/pin` | signed in | T1 |
 | Calibration (touch check) | `/setup/calibration` | signed in | T1 |
 | Home board | `/board` | signed in, setup done | T2 |
 | Place / category picker | `/categories` | signed in, setup done | T2 |
@@ -67,8 +68,8 @@ Map these to the S-01 to S-17 IDs from the Phase 2 sitemap when writing Section 
 
 ## 5. Core tasks
 
-- **T1 First-time setup:** Splash → Sign up / Sign in → Role and language → Profile → Calibration → Home board.
-- **T2 Build and speak a message:** Home board → tap symbols (sentence strip: add, remove last, clear, undo) → Speak. Context picker changes which board opens first. Emergency bar is on every board screen and speaks at once, offline too. "Show" opens a full-screen large text view.
+- **T1 First-time setup:** Splash → Sign up / Sign in → Role and language → Profile → Create caregiver PIN → Calibration → Home board.
+- **T2 Build and speak a message:** Home board → tap a symbol (each tap starts a new message; a symbol that opens a sub-board is replaced by the sub-board choice; the strip supports remove last, clear with undo, and drag to reorder words) → the message is spoken automatically as soon as a symbol is tapped. Context picker changes which board opens first. Emergency bar is on every board screen and speaks at once, offline too. "Show" opens a full-screen large text view.
 - **T3 Caregiver adds a custom symbol:** Gear icon → PIN → Dashboard → Edit boards → Add symbol → Camera or gallery → Crop → Name and board → Save.
 
 ## 6. Validation rules and exact messages
@@ -81,7 +82,7 @@ Map these to the S-01 to S-17 IDs from the Phase 2 sitemap when writing Section 
 | User name | required, 30 characters max | Please enter a name. |
 | Symbol photo | required, under 15 MB before crop | Add a photo first. / This photo is larger than 15 MB. Choose a smaller one. |
 | Symbol name | required, 30 characters max | Enter a name for this symbol. |
-| PIN | exactly 4 digits, entered twice on creation | The PINs did not match. Create your PIN again. |
+| PIN | exactly 4 digits, entered twice, created during setup (step 3 of 4) | The PINs did not match. Create your PIN again. |
 | Wrong PIN | 5 wrong tries lock the PIN for 30 seconds | Wrong PIN. Tries left: N. / Too many wrong tries. Try again in N seconds. |
 | Board size | 24 symbols per board, 12 boards per user | This board is full. Remove a symbol first. |
 
@@ -93,7 +94,7 @@ All validation is repeated on the server (see section 9), so the app alone is ne
 |---|---|---|
 | Loading | Spinner block ("Loading…") on boards, editor, history | Wait; screens never stay blank |
 | Empty | Empty board, empty editor board, empty usage history | Button to open caregiver area or add a symbol |
-| First use | Setup flow T1 | Step labels "Step 1 of 3" to "Step 3 of 3" |
+| First use | Setup flow T1 | Step labels "Step 1 of 4" to "Step 4 of 4" |
 | No internet | Banner "You are offline. Your boards still work."; offline dialog when a photo upload needs the network; "Back online" toast with automatic sync | Keep using boards; changes upload when online |
 | Server error | Error block or message "Something went wrong on our side…" | Try again button |
 | Session expired | Dialog "Session expired" | "Sign in again" |
@@ -111,8 +112,8 @@ Confirmations and undo: delete symbol (confirm dialog, then Undo toast), leave e
 | Sign up, sign in, sign out | Auth, Dashboard | Yes | Supabase Auth, email and password |
 | Setup flow and profile | Role, Profile | Yes | Profile row created automatically for each new user |
 | Calibration that resizes buttons | Calibration | Yes | Result stored in `calibration_results`, scale saved on profile |
-| Sentence strip (add, remove, clear, undo) | Home, sub-boards | No | Local state |
-| Speech in English and Urdu | Home, sub-boards, Emergency | No | Needs a device voice |
+| Message strip (new message per tap, remove last, clear with undo, reorder) and automatic speech on tap | Home, sub-boards | No | Local state |
+| Speech in English and Urdu, spoken on tap, with a mute / unmute toggle (saved on the device) | Home, sub-boards, Emergency | No | Needs a device voice. Emergency buttons always speak, even when muted |
 | Emergency bar and board | all board screens | No | Fixed phrases, work offline |
 | Place picker and sub-boards | Categories, Context board | Yes | Boards loaded per user |
 | RTL layout and language switch | all | Yes | Saved on profile |

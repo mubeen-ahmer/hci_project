@@ -35,14 +35,14 @@ talkboard/
   src/main.jsx          src/App.jsx
   src/components/       Button, Field, Dialog, Toast, Notice, OfflineBanner, StateBlock, Switch,
                         SegmentedChoice, PinPad, SymbolCard, SymbolIcon, SentenceStrip,
-                        EmergencyBar, Screen, CropView, Icons, RouteGuards
+                        EmergencyBar, SoundToggle, Screen, CropView, Icons, RouteGuards
   src/pages/            16 *Page.jsx files
   src/lib/              ids, cache, supabaseClient, errors, pin, weeks, calibration, boardText,
                         emergency, defaultBoards, speech, api, usageQueue
   src/store/            useAuthStore, useBoardStore, useMessageStore, useUiStore
   src/hooks/            useOnlineSync, useSpeak
   src/i18n/             index.js, en.js, ur.js
-  src/styles/           tokens.css, base.css, components.css, screens.css
+  src/styles/           tokens.css, base.css, components.css, screens.css, responsive.css
   supabase/             01_tables.sql, 02_security_rls.sql, 03_functions.sql, 04_storage.sql
 ```
 
@@ -77,15 +77,15 @@ Never commit this file. Never use the `service_role` key in the app. Restart `np
 npm run dev
 ```
 
-Open the printed address. Use the browser's mobile view (about 400 px wide) for the best match with Figma.
+Open the printed address. Phone layout is up to 502 px wide; from 768 px up the tablet and desktop layout is used. Resize the window to see both.
 
 Use **Chrome or Edge** for speech. Urdu speech needs an Urdu voice installed on the device.
 
 ## 7. First run checklist
 
-1. Create an account, then complete setup: role and language, profile, touch check.
-2. On the board, tap symbols, press **Speak**, then try an emergency button.
-3. Open the caregiver area (gear icon), create a 4-digit PIN, then add a custom symbol with a photo.
+1. Create an account, then complete setup: role and language, profile, caregiver PIN, touch check.
+2. On the board, tap a symbol (it is spoken straight away), try the **Mute** button, then try an emergency button.
+3. Open the caregiver area (gear icon), enter the PIN you created in setup, then add a custom symbol with a photo.
 4. Turn the network off in DevTools to check the offline banner and offline messages.
 
 ## 8. Deploy (optional, for the live app link)

@@ -9,8 +9,9 @@ import { useSpeak } from '../hooks/useSpeak'
 import SentenceStrip from '../components/SentenceStrip'
 import SymbolCard from '../components/SymbolCard'
 import EmergencyBar from '../components/EmergencyBar'
+import SoundToggle from '../components/SoundToggle'
 import StateBlock from '../components/StateBlock'
-import { IconClose, IconEye, IconSettings, IconSpeaker } from '../components/Icons'
+import { IconClose, IconEye, IconSettings } from '../components/Icons'
 import { boardName } from '../lib/boardText'
 
 function ShowOverlay({ text, label, onClose }) {
@@ -30,7 +31,7 @@ function ShowOverlay({ text, label, onClose }) {
 export default function HomeBoardPage() {
   const { t } = useTranslation()
   const navigate = useNavigate()
-  const { speak, speaking, lang } = useSpeak()
+  const { speakMessage, lang } = useSpeak()
   const boards = useBoardStore((s) => s.boards)
   const status = useBoardStore((s) => s.status)
   const contextKey = useUiStore((s) => s.contextKey)
@@ -52,13 +53,9 @@ export default function HomeBoardPage() {
   }
 
   function onSymbol(symbol) {
-    addSymbol(symbol, lang, { pending: Boolean(symbol.opensBoard) })
+    addSymbol(symbol, lang, { opensBoard: Boolean(symbol.opensBoard) })
+    speakMessage()
     if (symbol.opensBoard) navigate(`/board/${symbol.opensBoard}`)
-  }
-
-  function onSpeak() {
-    const groups = [...new Map(words.map((w) => [w.group, w])).values()]
-    speak(text, groups.map((w) => ({ labelEn: w.labelEn, labelUr: w.labelUr })))
   }
 
   function onClear() {
@@ -75,10 +72,7 @@ export default function HomeBoardPage() {
           <button type="button" className="control" aria-pressed={showOpen} disabled={!words.length} onClick={() => setShowOpen(true)}>
             <IconEye size={22} />{t('board.show')}
           </button>
-          <button type="button" className="control control--speak" disabled={!words.length || speaking}
-            aria-busy={speaking || undefined} onClick={onSpeak}>
-            <IconSpeaker size={22} />{speaking ? t('board.speaking') : t('board.speak')}
-          </button>
+          <SoundToggle />
           <button type="button" className="control control--settings" onClick={() => navigate('/caregiver')} aria-label={t('board.caregiverArea')}>
             <IconSettings size={26} /><span>{t('board.settings')}</span>
           </button>

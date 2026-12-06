@@ -7,6 +7,7 @@ import Button from '../components/Button'
 import Field from '../components/Field'
 import Dialog from '../components/Dialog'
 import CropView from '../components/CropView'
+import CameraCapture from '../components/CameraCapture'
 import StateBlock from '../components/StateBlock'
 import { IconCamera, IconGallery } from '../components/Icons'
 import { useBoardStore } from '../store/useBoardStore'
@@ -51,7 +52,8 @@ export default function AddSymbolPage() {
       const p = await navigator.permissions?.query({ name: 'camera' })
       if (p?.state === 'denied') { setCamDenied(true); return }
     } catch { /* browser cannot report camera permission: just open the camera */ }
-    cameraInput.current?.click()
+    if (navigator.mediaDevices?.getUserMedia) setStep('camera')
+    else cameraInput.current?.click()
   }
 
   function onFile(e) {
@@ -97,6 +99,16 @@ export default function AddSymbolPage() {
 
   function addAnother() {
     setDone(null); setCropped(null); setLabel(''); setErrors({})
+  }
+
+  if (step === 'camera') {
+    return (
+      <Screen title={t('add.camera')} onBack={() => setStep('form')}>
+        <CameraCapture
+          onCapture={(blob) => { setPhotoSrc(URL.createObjectURL(blob)); setStep('crop') }}
+          onError={() => { setStep('form'); setCamDenied(true) }} />
+      </Screen>
+    )
   }
 
   if (step === 'crop') {

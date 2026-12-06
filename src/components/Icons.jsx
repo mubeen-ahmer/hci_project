@@ -10,6 +10,7 @@ const make = (children) => (props) => <Svg {...props}>{children}</Svg>
 
 export const IconBack = make(<path d="M19 12H5M12 19l-7-7 7-7" />)
 export const IconSpeaker = make(<><path d="M11 5L6 9H3v6h3l5 4V5z" /><path d="M15.5 8.5a5 5 0 010 7M18.5 5.5a9 9 0 010 13" /></>)
+export const IconSpeakerOff = make(<><path d="M11 5L6 9H3v6h3l5 4V5z" /><path d="M22 9l-6 6M16 9l6 6" /></>)
 export const IconClose = make(<path d="M18 6L6 18M6 6l12 12" />)
 export const IconCheck = make(<path d="M20 6L9 17l-5-5" />)
 export const IconTrash = make(<path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v6M14 11v6" />)

@@ -1,0 +1,77 @@
+/* talkboard/src/styles/responsive.css */
+/* Phones keep the layouts in the other style files. From 768 px up the app uses the wider layout below. */
+
+@media (min-width: 768px) {
+  :root {
+    --fs-title: 26px;
+    --fs-section: 24px;
+    --fs-symbol: 22px;
+    --fs-button: 18px;
+    --fs-body: 18px;
+    --fs-emg: 16px;
+    --fs-word: 20px;
+    --fs-caption: 15px;
+    --fs-over: 13px;
+  }
+  .app { max-width: 1100px; }
+
+  /* header, body, footer: content stays in a readable column */
+  .screen-header { min-height: 88px; padding: 0 28px; }
+  .icon-btn { width: 56px; height: 56px; }
+  .back-btn { min-height: 56px; }
+  .screen-body { padding: 28px 40px; gap: 24px; }
+  .screen-body > * { width: 100%; max-width: 720px; margin-inline: auto; }
+  .screen-body > .state { max-width: 420px; }
+  .screen-footer { padding-inline: 40px; }
+  .screen-footer > * { max-width: 720px; margin-inline: auto; }
+  .dialog { max-width: 480px; padding: 32px; }
+  .toast { inset-inline: 24px; bottom: 172px; max-width: 640px; margin-inline: auto; }
+
+  /* splash and setup */
+  .brand-badge { width: 240px; height: 240px; font-size: 40px; }
+  .splash__tag { max-width: 360px; font-size: 20px; }
+  .pin-grid { width: min(400px, 100%); }
+  .pin-key { height: 88px; font-size: 32px; }
+
+  /* board: controls, message pad, symbols */
+  .controls { padding: 16px 24px; gap: 14px; }
+  .control { min-height: 60px; }
+  .control--settings { width: 72px; min-height: 64px; }
+  .topbar { padding: 16px 24px; }
+  .strip { margin: 16px 24px; padding: 18px 20px; }
+  .strip__title { font-size: 12px; }
+  .strip__words { min-height: 76px; max-height: 176px; gap: 10px; }
+  .strip__empty { font-size: var(--fs-body); }
+  .strip__btn { width: 56px; height: 56px; }
+  .word { min-width: 72px; min-height: 58px; padding: 0 20px; }
+  .current-message { margin: 16px 24px 0; padding: 16px 20px; }
+  .current-message__text { font-size: 26px; min-height: 36px; }
+  .board-scroll { padding: 8px 24px 24px; gap: 18px; }
+  .symbol-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+  .drag-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+  .symbol { min-height: calc(176px * var(--scale)); padding: 18px 18px 14px; }
+  .symbol__tile { width: calc(76px * var(--scale)); height: calc(76px * var(--scale)); }
+  .symbol__letter { font-size: 30px; }
+  .show-overlay__text { font-size: clamp(56px, 9vw, 120px); }
+
+  /* emergency bar and board */
+  .emg-bar { padding: 8px 24px calc(14px + env(safe-area-inset-bottom)); }
+  .emg-bar__head { padding-bottom: 8px; }
+  .emg-row { gap: 14px; }
+  .emg-btn { min-height: calc(76px * min(var(--scale), 1.25)); }
+  .emg-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px; }
+  .emg-grid .emg-btn { min-height: 128px; font-size: 18px; }
+  .emg-grid .emg-btn:nth-child(10) { grid-column: auto; }
+
+  /* places, caregiver, history */
+  .cat-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; }
+  .cat-card { min-height: 200px; padding: 20px; }
+  .cat-card__tile { width: 64px; height: 64px; }
+  .nav-row { min-height: 96px; padding: 20px; }
+  .summary__num { font-size: 34px; }
+  .usage-row { padding: 18px 20px; }
+}
+
+@media (min-width: 1000px) {
+  .symbol-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}

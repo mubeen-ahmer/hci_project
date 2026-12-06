@@ -24,7 +24,7 @@ export default function ProfileSetupPage() {
       return
     }
     updateProfile({ ageGroup, displayName: clean })
-    navigate('/setup/calibration')
+    navigate(profile?.hasPin ? '/setup/calibration' : '/setup/pin')
   }
 
   return (

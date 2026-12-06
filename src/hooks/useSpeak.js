@@ -4,19 +4,17 @@ import { useTranslation } from 'react-i18next'
 import { speakText } from '../lib/speech'
 import { queueUsage } from '../lib/usageQueue'
 import { useUiStore } from '../store/useUiStore'
+import { useMessageStore } from '../store/useMessageStore'
 
 export function useSpeak() {
   const { t, i18n } = useTranslation()
   const lang = i18n.language === 'ur' ? 'ur' : 'en'
   const showToast = useUiStore((s) => s.showToast)
-  const [speaking, setSpeaking] = useState(false)
 
   const speak = useCallback(
     async (text, events = []) => {
       if (!text) return false
-      setSpeaking(true)
       const result = await speakText(text, lang)
-      setSpeaking(false)
       if (result === 'ok') {
         if (events.length) queueUsage(events)
         return true
@@ -32,7 +30,15 @@ export function useSpeak() {
     [lang, showToast, t],
   )
 
-  return { speak, speaking, lang }
+  // Speaks the whole message on the board, unless sound is muted.
+  const speakMessage = useCallback(() => {
+    if (useUiStore.getState().muted) return
+    const { words } = useMessageStore.getState()
+    const groups = [...new Map(words.map((w) => [w.group, w])).values()]
+    speak(words.map((w) => w.text).join(' '), groups.map((w) => ({ labelEn: w.labelEn, labelUr: w.labelUr })))
+  }, [speak])
+
+  return { speak, speakMessage, lang }
 }
 
 // Emergency phrases: spoken at once, with a short on-screen confirmation.

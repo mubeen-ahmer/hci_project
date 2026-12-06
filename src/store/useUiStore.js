@@ -9,6 +9,7 @@ export const useUiStore = create((set) => ({
   online: typeof navigator === 'undefined' ? true : navigator.onLine,
   contextKey: cache.get('context', 'home'),
   uiLang: cache.get('lang', 'en'),
+  muted: cache.get('muted', false),
   pinUntil: 0,
   sessionExpired: false,
 
@@ -30,6 +31,10 @@ export const useUiStore = create((set) => ({
     cache.set('lang', uiLang)
     set({ uiLang })
   },
+  toggleMuted: () => set((s) => {
+    cache.set('muted', !s.muted)
+    return { muted: !s.muted }
+  }),
   unlockPin: () => set({ pinUntil: Date.now() + 5 * 60 * 1000 }),
   lockPin: () => set({ pinUntil: 0 }),
   setSessionExpired: (sessionExpired) => set({ sessionExpired }),

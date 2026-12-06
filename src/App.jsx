@@ -15,6 +15,7 @@ import SplashPage from './pages/SplashPage'
 import AuthPage from './pages/AuthPage'
 import RoleLanguagePage from './pages/RoleLanguagePage'
 import ProfileSetupPage from './pages/ProfileSetupPage'
+import SetupPinPage from './pages/SetupPinPage'
 import CalibrationPage from './pages/CalibrationPage'
 import HomeBoardPage from './pages/HomeBoardPage'
 import CategoryPage from './pages/CategoryPage'
@@ -105,6 +106,7 @@ export default function App() {
         <Route element={<RequireAuth />}>
           <Route path="/setup/role" element={<RoleLanguagePage />} />
           <Route path="/setup/profile" element={<ProfileSetupPage />} />
+          <Route path="/setup/pin" element={<SetupPinPage />} />
           <Route path="/setup/calibration" element={<CalibrationPage />} />
           <Route element={<RequireSetup />}>
             <Route path="/board" element={<HomeBoardPage />} />

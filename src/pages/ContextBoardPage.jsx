@@ -6,15 +6,16 @@ import { useMessageStore } from '../store/useMessageStore'
 import { useSpeak } from '../hooks/useSpeak'
 import SymbolCard from '../components/SymbolCard'
 import EmergencyBar from '../components/EmergencyBar'
+import SoundToggle from '../components/SoundToggle'
 import StateBlock from '../components/StateBlock'
-import { IconBack, IconSpeaker } from '../components/Icons'
+import { IconBack } from '../components/Icons'
 import { boardName } from '../lib/boardText'
 
 export default function ContextBoardPage() {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const { boardKey } = useParams()
-  const { speak, speaking, lang } = useSpeak()
+  const { speakMessage, lang } = useSpeak()
   const boards = useBoardStore((s) => s.boards)
   const status = useBoardStore((s) => s.status)
   const words = useMessageStore((s) => s.words)
@@ -35,20 +36,13 @@ export default function ContextBoardPage() {
     )
   }
 
-  function onSpeak() {
-    const groups = [...new Map(words.map((w) => [w.group, w])).values()]
-    speak(text, groups.map((w) => ({ labelEn: w.labelEn, labelUr: w.labelUr })))
-  }
-
   return (
     <div className="screen board">
       <div className="topbar">
         <button type="button" className="back-btn" onClick={() => navigate('/board')}>
           <IconBack className="flip" size={20} />{t('common.back')}
         </button>
-        <button type="button" className="control control--speak" disabled={!words.length || speaking} onClick={onSpeak}>
-          <IconSpeaker size={22} />{speaking ? t('board.speaking') : t('board.speak')}
-        </button>
+        <SoundToggle />
       </div>
       <div className="current-message">
         <p className="overline">{t('board.yourMessage')}</p>
@@ -61,7 +55,7 @@ export default function ContextBoardPage() {
         </div>
         <div className="symbol-grid">
           {board.symbols.map((s) => (
-            <SymbolCard key={s.id} symbol={s} lang={lang} selected={chosenId === s.id} onClick={() => chooseFromSub(s, lang)} />
+            <SymbolCard key={s.id} symbol={s} lang={lang} selected={chosenId === s.id} onClick={() => { chooseFromSub(s, lang); speakMessage() }} />
           ))}
         </div>
       </div>

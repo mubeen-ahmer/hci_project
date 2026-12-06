@@ -23,9 +23,11 @@ export const useMessageStore = create((set, get) => ({
   words: [],
   pendingGroup: null, // the group a sub-board choice will replace
 
-  addSymbol: (symbol, lang, { pending = false } = {}) => {
+  // Every tap on the home board starts a new message. A symbol that opens a sub-board keeps its own word
+  // until a sub-board choice replaces it.
+  addSymbol: (symbol, lang, { opensBoard = false } = {}) => {
     const { group, items } = buildGroup(symbol, lang)
-    set((s) => ({ words: [...s.words, ...items], pendingGroup: pending ? group : null }))
+    set({ words: items, pendingGroup: opensBoard ? group : null })
   },
 
   chooseFromSub: (symbol, lang) => {
