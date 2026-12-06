@@ -18,9 +18,12 @@ export default function SettingsPage() {
   const profile = useAuthStore((s) => s.profile)
   const updateProfile = useAuthStore((s) => s.updateProfile)
   const showToast = useUiStore((s) => s.showToast)
+  const padSize = useUiStore((s) => s.padSize)
+  const setPadSize = useUiStore((s) => s.setPadSize)
 
   const [lang, setLang] = useState(profile?.language || 'en')
   const [contrast, setContrast] = useState(Boolean(profile?.highContrast))
+  const [pad, setPad] = useState(padSize)
   const [saving, setSaving] = useState(false)
   const [savedOpen, setSavedOpen] = useState(false)
   const [urduOpen, setUrduOpen] = useState(false)
@@ -46,6 +49,7 @@ export default function SettingsPage() {
 
   async function save() {
     setSaving(true)
+    setPadSize(pad)
     const res = await updateProfile({ language: lang, highContrast: contrast })
     setSaving(false)
     setSavedOpen(true)
@@ -65,6 +69,13 @@ export default function SettingsPage() {
         <SegmentedChoice label={t('settings.language')} value={lang} onChange={pickLanguage}
           options={[{ value: 'ur', label: 'اردو' }, { value: 'en', label: 'English' }]} />
         <p className="hint">{t('settings.note')}</p>
+        <SegmentedChoice label={t('settings.padSize')} value={pad} onChange={setPad}
+          options={[
+            { value: 'small', label: t('settings.padSmall') },
+            { value: 'medium', label: t('settings.padMedium') },
+            { value: 'large', label: t('settings.padLarge') },
+          ]} />
+        <p className="hint">{t('settings.padNote')}</p>
         <div className="card">
           <div className="row">
             <div className="row__text">

@@ -13,6 +13,7 @@ import StateBlock from '../components/StateBlock'
 import SymbolCard from '../components/SymbolCard'
 import { IconPlus, IconTrash } from '../components/Icons'
 import { useBoardStore } from '../store/useBoardStore'
+import { useAuthStore } from '../store/useAuthStore'
 import { useUiStore } from '../store/useUiStore'
 import { boardName, symbolLabel } from '../lib/boardText'
 
@@ -49,6 +50,7 @@ export default function BoardEditorPage() {
   const boards = useBoardStore((s) => s.boards)
   const status = useBoardStore((s) => s.status)
   const saveAll = useBoardStore((s) => s.saveAll)
+  const guest = useAuthStore((s) => s.guest)
   const showToast = useUiStore((s) => s.showToast)
 
   const [draft, setDraft] = useState(() => clone(boards))
@@ -117,7 +119,7 @@ export default function BoardEditorPage() {
     const res = await saveAll(draft)
     setSaving(false)
     setNotice(res.synced
-      ? { title: t('editor.saved'), text: t('editor.savedText') }
+      ? { title: t('editor.saved'), text: guest ? t('editor.savedGuestText') : t('editor.savedText') }
       : { title: t('editor.savedLocal'), text: t('editor.savedLocalText') })
     setTimeout(() => setNotice(null), 5000)
   }

@@ -1,4 +1,5 @@
 // talkboard/src/pages/ContextBoardPage.jsx
+import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { useBoardStore } from '../store/useBoardStore'
@@ -7,8 +8,9 @@ import { useSpeak } from '../hooks/useSpeak'
 import SymbolCard from '../components/SymbolCard'
 import EmergencyBar from '../components/EmergencyBar'
 import SoundToggle from '../components/SoundToggle'
+import ShowOverlay from '../components/ShowOverlay'
 import StateBlock from '../components/StateBlock'
-import { IconBack } from '../components/Icons'
+import { IconBack, IconEye } from '../components/Icons'
 import { boardName } from '../lib/boardText'
 
 export default function ContextBoardPage() {
@@ -21,6 +23,7 @@ export default function ContextBoardPage() {
   const words = useMessageStore((s) => s.words)
   const pendingGroup = useMessageStore((s) => s.pendingGroup)
   const chooseFromSub = useMessageStore((s) => s.chooseFromSub)
+  const [showOpen, setShowOpen] = useState(false)
 
   const board = boards.find((b) => b.key === boardKey)
   const text = words.map((w) => w.text).join(' ')
@@ -42,7 +45,12 @@ export default function ContextBoardPage() {
         <button type="button" className="back-btn" onClick={() => navigate('/board')}>
           <IconBack className="flip" size={20} />{t('common.back')}
         </button>
-        <SoundToggle />
+        <div className="topbar__actions">
+          <button type="button" className="control" aria-pressed={showOpen} disabled={!words.length} onClick={() => setShowOpen(true)}>
+            <IconEye size={22} />{t('board.show')}
+          </button>
+          <SoundToggle />
+        </div>
       </div>
       <div className="current-message">
         <p className="overline">{t('board.yourMessage')}</p>
@@ -60,6 +68,7 @@ export default function ContextBoardPage() {
         </div>
       </div>
       <EmergencyBar />
+      {showOpen && <ShowOverlay text={text} label={t('board.showClose')} onClose={() => setShowOpen(false)} />}
     </div>
   )
 }

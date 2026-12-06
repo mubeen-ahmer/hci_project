@@ -2,7 +2,7 @@
 import { useEffect } from 'react'
 import { Route, Routes, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { useAuthStore } from './store/useAuthStore'
+import { selectUserId, useAuthStore } from './store/useAuthStore'
 import { useUiStore } from './store/useUiStore'
 import { useBoardStore } from './store/useBoardStore'
 import { useOnlineSync } from './hooks/useOnlineSync'
@@ -48,10 +48,11 @@ export default function App() {
   const { t, i18n } = useTranslation()
   const ready = useAuthStore((s) => s.ready)
   const uiLang = useUiStore((s) => s.uiLang)
+  const padSize = useUiStore((s) => s.padSize)
   const profileLang = useAuthStore((s) => s.profile?.language)
   const contrast = useAuthStore((s) => Boolean(s.profile?.highContrast))
   const scale = useAuthStore((s) => s.profile?.buttonScale || 1)
-  const userId = useAuthStore((s) => s.session?.user?.id)
+  const userId = useAuthStore(selectUserId)
   const hasProfile = useAuthStore((s) => Boolean(s.profile))
 
   useOnlineSync()
@@ -84,6 +85,10 @@ export default function App() {
     if (contrast) root.setAttribute('data-contrast', 'high')
     else root.removeAttribute('data-contrast')
   }, [contrast])
+
+  useEffect(() => {
+    document.documentElement.dataset.pad = padSize
+  }, [padSize])
 
   useEffect(() => {
     document.documentElement.style.setProperty('--scale', String(scale))

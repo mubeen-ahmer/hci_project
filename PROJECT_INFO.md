@@ -12,6 +12,7 @@ This file holds the facts about the app so the report sections can be filled qui
 
 ### Changes since Phase 3 (Section 1)
 
+- Added guest mode: the app can be used without an account and without internet. Setup, boards, settings and the caregiver PIN stay on the device. Features that need the server (usage history, photo symbols) ask the user to sign in.
 - Added a caregiver account (email and password) with Supabase. Phase 1 said no cloud accounts. Boards, custom symbols, usage and settings are now stored in the account, with an offline cache on the device.
 - Privacy line changed from "stays on this device" to "stored privately in your account".
 - Added designs and code for states missing in Phase 3: no internet, server error, session expired, wrong or locked PIN, camera permission denied.
@@ -69,7 +70,7 @@ Map these to the S-01 to S-17 IDs from the Phase 2 sitemap when writing Section 
 ## 5. Core tasks
 
 - **T1 First-time setup:** Splash → Sign up / Sign in → Role and language → Profile → Create caregiver PIN → Calibration → Home board.
-- **T2 Build and speak a message:** Home board → tap a symbol (each tap starts a new message; a symbol that opens a sub-board is replaced by the sub-board choice; the strip supports remove last, clear with undo, and drag to reorder words) → the message is spoken automatically as soon as a symbol is tapped. Context picker changes which board opens first. Emergency bar is on every board screen and speaks at once, offline too. "Show" opens a full-screen large text view.
+- **T2 Build and speak a message:** Home board → tap a symbol (each tap starts a new message; a symbol that opens a sub-board is replaced by the sub-board choice; the message box supports clear with undo and drag to reorder words; Show opens the message full screen on both the home board and the sub-boards) → the message is spoken automatically as soon as a symbol is tapped. Context picker changes which board opens first. Emergency bar is on every board screen and speaks at once, offline too. "Show" opens a full-screen large text view.
 - **T3 Caregiver adds a custom symbol:** Gear icon → PIN → Dashboard → Edit boards → Add symbol → Camera or gallery → Crop → Name and board → Save.
 
 ## 6. Validation rules and exact messages
@@ -101,6 +102,7 @@ All validation is repeated on the server (see section 9), so the app alone is ne
 | Permission denied | Camera dialog "Camera is off" | Try again, or choose from gallery |
 | Wrong or locked PIN | Message under the keypad with tries left or seconds left | Retry after the lock |
 | No speech voice | Toast: no voice found for the chosen language | Install a voice; Urdu offline dialog in Settings |
+| Guest (no account) | "Sign in to use this" on Usage history and Add symbol | Sign in button; the dashboard has "Sign in or create account" |
 | Not found | "Page not found" | Go to board |
 
 Confirmations and undo: delete symbol (confirm dialog, then Undo toast), leave editor with unsaved changes (confirm dialog), sign out (confirm dialog), clear message (Undo toast), saved settings (success dialog).
@@ -112,8 +114,8 @@ Confirmations and undo: delete symbol (confirm dialog, then Undo toast), leave e
 | Sign up, sign in, sign out | Auth, Dashboard | Yes | Supabase Auth, email and password |
 | Setup flow and profile | Role, Profile | Yes | Profile row created automatically for each new user |
 | Calibration that resizes buttons | Calibration | Yes | Result stored in `calibration_results`, scale saved on profile |
-| Message strip (new message per tap, remove last, clear with undo, reorder) and automatic speech on tap | Home, sub-boards | No | Local state |
-| Speech in English and Urdu, spoken on tap, with a mute / unmute toggle (saved on the device) | Home, sub-boards, Emergency | No | Needs a device voice. Emergency buttons always speak, even when muted |
+| Message box (new message per tap, one clear button with undo, reorder words, fixed height set in Settings: small, medium or large) and automatic speech on tap | Home, sub-boards | No | Local state |
+| Speech in English and Urdu, spoken on tap, with a mute / unmute toggle (saved on the device; muted shows in amber, because red is reserved for emergency) | Home, sub-boards, Emergency | No | Needs a device voice. Emergency buttons always speak, even when muted |
 | Emergency bar and board | all board screens | No | Fixed phrases, work offline |
 | Place picker and sub-boards | Categories, Context board | Yes | Boards loaded per user |
 | RTL layout and language switch | all | Yes | Saved on profile |
@@ -123,6 +125,7 @@ Confirmations and undo: delete symbol (confirm dialog, then Undo toast), leave e
 | Add custom symbol with photo | Add symbol | Yes | Private storage bucket |
 | Usage history | History | Yes | Weekly counts from logged speaks |
 | Offline cache and sync | all | Yes | Boards, profile and usage wait locally, then sync |
+| Guest mode (no account, no internet needed) | Splash, setup, boards, Settings, PIN | No | Data stays on the device. Usage history and photo symbols need an account |
 | Installable PWA | all | No | Service worker through vite-plugin-pwa |
 
 Not built (deferred): first-launch tutorial overlay (FR-25) and a calibration history chart.
@@ -157,6 +160,12 @@ Not built (deferred): first-launch tutorial overlay (FR-25) and a calibration hi
 
 Exact column names are in `supabase/01_tables.sql`.
 
+### Guest mode
+
+- Guests make no Supabase calls: profile, boards, settings and the PIN are kept in the browser's local storage on the device. Spoken symbols are not recorded, so there is no usage history.
+- The guest PIN is stored as a salted SHA-256 hash and checked on the device (5 wrong tries lock it for 30 seconds). This is weaker than the server check used for accounts.
+- Guest data is not moved into an account when the user signs in. Clearing the browser data deletes it.
+
 ### Security
 
 - Row-level security on every table: a user can only read and write their own rows.
@@ -175,3 +184,21 @@ Exact column names are in `supabase/01_tables.sql`.
 
 - Generative AI (Claude) was used to plan features and to write the React code and SQL. The team reviewed and tested the output. Declare the tool, purpose and prompts in Section 1.
 - Credit Google Fonts (Inter, Noto Naskh Arabic) and the icon source in the references.
+
+## 12. HCI and accessibility checks (for Sections 2 and 5)
+
+Checked in the code and styles. Screen reader and real-user testing are still to be done in Phase 5.
+
+| Principle | How the app follows it |
+|---|---|
+| Touch targets | Nothing interactive under 44 px; the switch hit area is extended to 44 px; calibration scales buttons up to 1.45 times |
+| Contrast (WCAG AA, 4.5:1 for text) | Secondary text 5.9:1 on white; white on the blue accent 6.0:1; accent on selected surface 5.3:1; emergency red on its surface 7.0:1; white on the amber muted button 5.4:1; high-contrast mode raises all of these |
+| Not colour alone | Muted state also changes the icon and label (Mute / Unmute); selected items show a check mark; errors show an icon and text |
+| Consistent meaning of colour | Red only means emergency; amber means muted or caution; blue means primary action |
+| Visibility of system status | Offline banner, loading states, "Saved" messages, toasts, spoken feedback on every tap |
+| Error prevention and recovery | Confirm dialogs for delete, leave and sign out; Undo after clearing the message; clear messages that say what to do next |
+| Recognition over recall | Every button has a text label, except the clear button, which has an X icon, a tooltip and an accessible name |
+| Flexibility | Message box size, high contrast, button size from the touch check, mute, English and Urdu with right-to-left layout, phone and tablet layouts |
+| Keyboard and focus | Visible focus ring on every control; Escape closes dialogs and the full-screen view |
+| Motion and zoom | Reduced-motion setting respected; page zoom is not blocked |
+| Forms | Labelled fields, correct input types and autocomplete values, inline validation messages |

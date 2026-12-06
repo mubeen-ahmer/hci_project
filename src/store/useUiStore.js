@@ -10,6 +10,7 @@ export const useUiStore = create((set) => ({
   contextKey: cache.get('context', 'home'),
   uiLang: cache.get('lang', 'en'),
   muted: cache.get('muted', false),
+  padSize: cache.get('padSize', 'medium'),
   pinUntil: 0,
   sessionExpired: false,
 
@@ -30,6 +31,10 @@ export const useUiStore = create((set) => ({
   setUiLang: (uiLang) => {
     cache.set('lang', uiLang)
     set({ uiLang })
+  },
+  setPadSize: (padSize) => {
+    cache.set('padSize', padSize)
+    set({ padSize })
   },
   toggleMuted: () => set((s) => {
     cache.set('muted', !s.muted)

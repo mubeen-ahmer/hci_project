@@ -43,13 +43,6 @@ export const useMessageStore = create((set, get) => ({
     }
   },
 
-  removeLast: () => {
-    const { words } = get()
-    if (!words.length) return
-    const lastGroup = words[words.length - 1].group
-    set({ words: words.filter((w) => w.group !== lastGroup), pendingGroup: null })
-  },
-
   clear: () => set({ words: [], pendingGroup: null }),
   setWords: (words) => set({ words, pendingGroup: null }),
   reorder: (from, to) => set((s) => ({ words: arrayMove(s.words, from, to) })),

@@ -9,7 +9,7 @@ export default function SoundToggle() {
   const toggleMuted = useUiStore((s) => s.toggleMuted)
   const Icon = muted ? IconSpeakerOff : IconSpeaker
   return (
-    <button type="button" className={`control control--sound${muted ? '' : ' control--speak'}`} onClick={toggleMuted}>
+    <button type="button" className={muted ? 'control control--muted' : 'control control--speak'} onClick={toggleMuted}>
       <Icon size={22} />{muted ? t('board.unmute') : t('board.mute')}
     </button>
   )

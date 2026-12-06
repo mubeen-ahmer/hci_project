@@ -35,9 +35,9 @@ talkboard/
   src/main.jsx          src/App.jsx
   src/components/       Button, Field, Dialog, Toast, Notice, OfflineBanner, StateBlock, Switch,
                         SegmentedChoice, PinPad, SymbolCard, SymbolIcon, SentenceStrip,
-                        EmergencyBar, SoundToggle, Screen, CropView, Icons, RouteGuards
-  src/pages/            16 *Page.jsx files
-  src/lib/              ids, cache, supabaseClient, errors, pin, weeks, calibration, boardText,
+                        EmergencyBar, SoundToggle, CameraCapture, LoginRequired, Screen, CropView, Icons, RouteGuards
+  src/pages/            17 *Page.jsx files
+  src/lib/              ids, guest, cache, supabaseClient, errors, pin, weeks, calibration, boardText,
                         emergency, defaultBoards, speech, api, usageQueue
   src/store/            useAuthStore, useBoardStore, useMessageStore, useUiStore
   src/hooks/            useOnlineSync, useSpeak
@@ -87,12 +87,13 @@ Use **Chrome or Edge** for speech. Urdu speech needs an Urdu voice installed on 
 2. On the board, tap a symbol (it is spoken straight away), try the **Mute** button, then try an emergency button.
 3. Open the caregiver area (gear icon), enter the PIN you created in setup, then add a custom symbol with a photo.
 4. Turn the network off in DevTools to check the offline banner and offline messages.
+5. Guest mode: on the first screen choose **Continue without an account**. Setup, boards, settings and the PIN work with no internet. **Usage history** and **Add symbol** ask you to sign in.
 
 ## 8. Deploy (optional, for the live app link)
 
 1. Push the project to GitHub (`.env.local` stays out of the repo).
 2. Import the repo in Vercel (framework: Vite).
-3. Add `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` under **Settings → Environment Variables**, then deploy.
+3. Add `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` under **Settings → Environment Variables** before the first deploy. They are baked in at build time, so redeploy after changing them.
 4. In Supabase, open **Authentication → URL Configuration** and add the Vercel address as the **Site URL**.
 
 ## 9. Test login

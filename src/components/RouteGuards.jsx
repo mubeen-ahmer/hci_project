@@ -6,8 +6,9 @@ import CaregiverPinPage from '../pages/CaregiverPinPage'
 
 export function RequireAuth() {
   const session = useAuthStore((s) => s.session)
+  const guest = useAuthStore((s) => s.guest)
   const profile = useAuthStore((s) => s.profile)
-  if (!session) return <Navigate to="/auth" replace />
+  if (!session && !guest) return <Navigate to="/auth" replace />
   if (!profile) return <Navigate to="/auth" replace />
   return <Outlet />
 }

@@ -2,11 +2,13 @@
 import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import Button from '../components/Button'
-import { getNextRoute } from '../store/useAuthStore'
+import { getNextRoute, useAuthStore } from '../store/useAuthStore'
 
 export default function SplashPage() {
   const { t } = useTranslation()
   const navigate = useNavigate()
+  const signedIn = useAuthStore((s) => Boolean(s.session || s.guest))
+  const startGuest = useAuthStore((s) => s.startGuest)
   return (
     <div className="screen splash">
       <div className="splash__center">
@@ -15,7 +17,12 @@ export default function SplashPage() {
         </div>
         <p className="splash__tag">{t('splash.tagline')}</p>
       </div>
-      <Button full onClick={() => navigate(getNextRoute())}>{t('splash.start')}</Button>
+      <div className="stack">
+        <Button full onClick={() => navigate(getNextRoute())}>{t('splash.start')}</Button>
+        {!signedIn && (
+          <Button full variant="secondary" onClick={() => { startGuest(); navigate(getNextRoute()) }}>{t('splash.guest')}</Button>
+        )}
+      </div>
     </div>
   )
 }

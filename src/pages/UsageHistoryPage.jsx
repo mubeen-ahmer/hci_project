@@ -5,12 +5,14 @@ import { useTranslation } from 'react-i18next'
 import Screen from '../components/Screen'
 import Field from '../components/Field'
 import StateBlock from '../components/StateBlock'
+import LoginRequired from '../components/LoginRequired'
+import { useAuthStore } from '../store/useAuthStore'
 import { getWeeks } from '../lib/weeks'
 import { flushUsage } from '../lib/usageQueue'
 import { friendlyError } from '../lib/errors'
 import * as api from '../lib/api'
 
-export default function UsageHistoryPage() {
+function UsageHistory() {
   const { t, i18n } = useTranslation()
   const lang = i18n.language === 'ur' ? 'ur' : 'en'
   const navigate = useNavigate()
@@ -85,6 +87,18 @@ export default function UsageHistoryPage() {
           <p className="caption" style={{ textAlign: 'center' }}>{t('history.showing', { n: rows.length })}</p>
         </>
       )}
+    </Screen>
+  )
+}
+
+export default function UsageHistoryPage() {
+  const { t } = useTranslation()
+  const navigate = useNavigate()
+  const guest = useAuthStore((s) => s.guest)
+  if (!guest) return <UsageHistory />
+  return (
+    <Screen title={t('history.title')} role={t('history.role')} onBack={() => navigate('/caregiver')}>
+      <LoginRequired text={t('guest.historyText')} />
     </Screen>
   )
 }

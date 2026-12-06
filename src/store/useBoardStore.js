@@ -3,6 +3,7 @@ import { create } from 'zustand'
 import * as api from '../lib/api'
 import { cache } from '../lib/cache'
 import { buildDefaultBoards } from '../lib/defaultBoards'
+import { GUEST_ID } from '../lib/guest'
 
 const cacheKey = (uid) => `boards:${uid}`
 
@@ -15,6 +16,12 @@ export const useBoardStore = create((set, get) => ({
   async load(userId) {
     set({ status: 'loading', userId })
     const cached = cache.get(cacheKey(userId))
+    if (userId === GUEST_ID) {
+      const boards = cached?.boards?.length ? cached.boards : buildDefaultBoards()
+      set({ boards, dirty: false, status: 'ready' })
+      cache.set(cacheKey(userId), { boards, dirty: false })
+      return
+    }
     // Unsynced offline edits win over the server copy; push them first.
     if (cached?.dirty && cached.boards?.length) {
       set({ boards: cached.boards, dirty: true, status: 'ready' })
@@ -60,6 +67,11 @@ export const useBoardStore = create((set, get) => ({
   // Saves on this device first, then tries Supabase.
   async saveAll(next) {
     const { userId } = get()
+    if (userId === GUEST_ID) {
+      set({ boards: next, dirty: false })
+      cache.set(cacheKey(userId), { boards: next, dirty: false })
+      return { synced: true }
+    }
     set({ boards: next, dirty: true })
     cache.set(cacheKey(userId), { boards: next, dirty: true })
     return get().sync()

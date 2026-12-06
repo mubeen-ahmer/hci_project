@@ -8,6 +8,7 @@ import Field from '../components/Field'
 import Dialog from '../components/Dialog'
 import CropView from '../components/CropView'
 import CameraCapture from '../components/CameraCapture'
+import LoginRequired from '../components/LoginRequired'
 import StateBlock from '../components/StateBlock'
 import { IconCamera, IconGallery } from '../components/Icons'
 import { useBoardStore } from '../store/useBoardStore'
@@ -19,7 +20,7 @@ import { boardName } from '../lib/boardText'
 
 const MAX_BYTES = 15 * 1024 * 1024
 
-export default function AddSymbolPage() {
+function AddSymbol() {
   const { t, i18n } = useTranslation()
   const lang = i18n.language === 'ur' ? 'ur' : 'en'
   const navigate = useNavigate()
@@ -164,5 +165,17 @@ export default function AddSymbolPage() {
         {done && t('add.doneText', { name: done.name, board: done.board })}
       </Dialog>
     </>
+  )
+}
+
+export default function AddSymbolPage() {
+  const { t } = useTranslation()
+  const navigate = useNavigate()
+  const guest = useAuthStore((s) => s.guest)
+  if (!guest) return <AddSymbol />
+  return (
+    <Screen title={t('add.title')} role={t('common.caregiver')} onBack={() => navigate('/caregiver/editor')}>
+      <LoginRequired text={t('guest.photoText')} />
+    </Screen>
   )
 }

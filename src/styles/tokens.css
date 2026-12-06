@@ -19,6 +19,7 @@
   --emg-border: #e9b8b5;
   --emg-surface: #fff0ee;
   --emg-soft: #fff7f6;
+  --warn: #b54708; /* muted / caution state; red stays reserved for emergency */
   --emg-divider: #d64d4d;
   --scrim: rgba(23, 43, 66, 0.32);
 
@@ -43,6 +44,7 @@
   --fs-over: 12px;
 
   --scale: 1; /* set from the calibration result */
+  --pad-h: 88px; /* height of the message box */
 }
 
 /* High contrast: set from Settings via <html data-contrast="high"> */
@@ -56,8 +58,13 @@
   --symbol-bg: #e4eaf0;
   --chip: #e4eaf0;
   --emg: #7a0000;
+  --warn: #7a2e0e;
   --emg-border: #7a0000;
   --emg-surface: #ffe4e0;
   --emg-soft: #ffedea;
   --bw: 2px;
 }
+
+/* Message box height: set from Settings via <html data-pad="small|medium|large"> */
+[data-pad='small'] { --pad-h: 56px; }
+[data-pad='large'] { --pad-h: 140px; }

@@ -21,6 +21,7 @@ export async function flushUsage() {
 }
 
 export function queueUsage(events) {
+  if (cache.get('guest', false)) return
   const at = new Date().toISOString()
   cache.set('usageQueue', [...cache.get('usageQueue', []), ...events.map((e) => ({ ...e, at }))])
   flushUsage()

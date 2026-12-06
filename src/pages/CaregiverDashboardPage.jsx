@@ -13,6 +13,7 @@ export default function CaregiverDashboardPage() {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const signOut = useAuthStore((s) => s.signOut)
+  const guest = useAuthStore((s) => s.guest)
   const lockPin = useUiStore((s) => s.lockPin)
   const [confirmOpen, setConfirmOpen] = useState(false)
   const [busy, setBusy] = useState(false)
@@ -39,7 +40,9 @@ export default function CaregiverDashboardPage() {
         footer={
           <div className="footer-actions">
             <Button variant="secondary" onClick={backToBoard}>{t('dashboard.backToBoard')}</Button>
-            <Button variant="danger" onClick={() => setConfirmOpen(true)}>{t('dashboard.signOut')}</Button>
+            {guest
+              ? <Button onClick={() => navigate('/auth')}>{t('auth.mode')}</Button>
+              : <Button variant="danger" onClick={() => setConfirmOpen(true)}>{t('dashboard.signOut')}</Button>}
           </div>
         }>
         {rows.map((r) => (

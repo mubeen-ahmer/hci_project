@@ -7,14 +7,24 @@ import { flushUsage } from '../lib/usageQueue'
 import { useUiStore } from './useUiStore'
 import { useBoardStore } from './useBoardStore'
 import { useMessageStore } from './useMessageStore'
+import { GUEST_ID } from '../lib/guest'
 
 let listening = false
+
+const guestProfile = () => ({
+  id: GUEST_ID, displayName: '', role: 'caregiver', ageGroup: 'child', language: useUiStore.getState().uiLang,
+  highContrast: false, buttonScale: 1, hasPin: false, setupComplete: false,
+})
+
+// The id that boards, PIN and settings are stored under: the account id, or the guest id.
+export const selectUserId = (s) => s.session?.user?.id ?? (s.guest ? GUEST_ID : null)
 
 export const useAuthStore = create((set, get) => ({
   ready: false,
   session: null,
   profile: null,
   signingOut: false,
+  guest: cache.get('guest', false),
 
   async init() {
     if (!listening) {
@@ -33,11 +43,21 @@ export const useAuthStore = create((set, get) => ({
       if (data?.session) {
         set({ session: data.session })
         await get().loadProfile()
+      } else if (get().guest) {
+        set({ profile: cache.get(`profile:${GUEST_ID}`) || guestProfile() })
       }
     } catch {
       /* stay signed out */
     }
     set({ ready: true })
+  },
+
+  // Use the app without an account: no network, everything stays on this device.
+  startGuest() {
+    const profile = cache.get(`profile:${GUEST_ID}`) || guestProfile()
+    cache.set('guest', true)
+    cache.set(`profile:${GUEST_ID}`, profile)
+    set({ guest: true, profile })
   },
 
   async loadProfile() {
@@ -72,7 +92,8 @@ export const useAuthStore = create((set, get) => ({
     const { data, error } = await supabase.auth.signUp({ email, password })
     if (error) throw error
     if (!data.session) return { needsConfirm: true }
-    set({ session: data.session })
+    cache.set('guest', false)
+    set({ session: data.session, guest: false, profile: null })
     await get().loadProfile()
     return { needsConfirm: false }
   },
@@ -80,7 +101,8 @@ export const useAuthStore = create((set, get) => ({
   async signIn(email, password) {
     const { data, error } = await supabase.auth.signInWithPassword({ email, password })
     if (error) throw error
-    set({ session: data.session })
+    cache.set('guest', false)
+    set({ session: data.session, guest: false, profile: null })
     await get().loadProfile()
   },
 
@@ -102,6 +124,12 @@ export const useAuthStore = create((set, get) => ({
 
   // Updates the screen straight away, then Supabase. If offline, the change is kept and retried later.
   async updateProfile(patch) {
+    if (get().guest && !get().session) {
+      const next = { ...get().profile, ...patch }
+      set({ profile: next })
+      cache.set(`profile:${GUEST_ID}`, next)
+      return { synced: true }
+    }
     const uid = get().session?.user?.id
     const next = { ...get().profile, ...patch }
     set({ profile: next })
@@ -131,12 +159,13 @@ export const useAuthStore = create((set, get) => ({
 
   markHasPin() {
     set((s) => ({ profile: s.profile ? { ...s.profile, hasPin: true } : s.profile }))
+    if (get().guest) cache.set(`profile:${GUEST_ID}`, get().profile)
   },
 }))
 
 export function getNextRoute() {
-  const { session, profile } = useAuthStore.getState()
-  if (!session) return '/auth'
+  const { session, guest, profile } = useAuthStore.getState()
+  if (!session && !guest) return '/auth'
   if (!profile?.setupComplete) return '/setup/role'
   return '/board'
 }

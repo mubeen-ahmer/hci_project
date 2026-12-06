@@ -19,6 +19,7 @@ export default function CalibrationPage() {
   const [params] = useSearchParams()
   const fromSettings = params.get('from') === 'settings'
   const updateProfile = useAuthStore((s) => s.updateProfile)
+  const guest = useAuthStore((s) => s.guest)
   const showToast = useUiStore((s) => s.showToast)
 
   const [step, setStep] = useState(0)
@@ -66,7 +67,7 @@ export default function CalibrationPage() {
   async function accept() {
     setSaving(true)
     const res = await updateProfile({ buttonScale: result.scale, setupComplete: true })
-    api.saveCalibration(result).catch(() => {})
+    if (!guest) api.saveCalibration(result).catch(() => {})
     setSaving(false)
     if (!res.synced) showToast(t('states.savedLocal'), { kind: 'info' })
     navigate(fromSettings ? '/caregiver/settings' : '/board', { replace: true })

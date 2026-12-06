@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next'
 import Screen from '../components/Screen'
 import PinPad from '../components/PinPad'
 import { IconAlert } from '../components/Icons'
-import { useAuthStore } from '../store/useAuthStore'
+import { selectUserId, useAuthStore } from '../store/useAuthStore'
 import * as api from '../lib/api'
 import { cache } from '../lib/cache'
 import { hashPin } from '../lib/pin'
@@ -15,7 +15,8 @@ export default function SetupPinPage() {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const hasPin = useAuthStore((s) => s.profile?.hasPin)
-  const userId = useAuthStore((s) => s.session?.user?.id)
+  const userId = useAuthStore(selectUserId)
+  const guest = useAuthStore((s) => s.guest)
   const markHasPin = useAuthStore((s) => s.markHasPin)
 
   const [mode, setMode] = useState('create')
@@ -44,7 +45,7 @@ export default function SetupPinPage() {
     }
     setBusy(true)
     try {
-      await api.setPin(pin)
+      if (!guest) await api.setPin(pin)
       const h = await hashPin(userId, pin)
       if (h) cache.set(`pin:${userId}`, h)
       markHasPin()

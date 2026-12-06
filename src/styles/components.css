@@ -76,7 +76,8 @@
 .skeleton { background: linear-gradient(90deg, var(--chip) 25%, var(--surface) 50%, var(--chip) 75%); background-size: 200% 100%; animation: shimmer 1.4s linear infinite; border-radius: var(--r-small); }
 
 /* ---------- switch + choices ---------- */
-.switch { flex: none; width: 56px; height: 32px; border-radius: 16px; background: #b8c6d3; position: relative; border: var(--bw) solid transparent; transition: background 0.15s; }
+.switch { flex: none; width: 56px; height: 32px; border-radius: 16px; background: #7a8ea0; position: relative; border: var(--bw) solid transparent; transition: background 0.15s; }
+.switch::after { content: ''; position: absolute; inset: -6px -2px; }
 .switch--on { background: var(--accent); }
 .switch__thumb { position: absolute; top: 3px; inset-inline-start: 3px; width: 24px; height: 24px; border-radius: 50%; background: #fff; transition: inset-inline-start 0.15s; }
 .switch--on .switch__thumb { inset-inline-start: 27px; }
@@ -114,7 +115,7 @@
 .strip__title { font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-2); }
 .strip__status { font-size: 12px; font-weight: 600; color: var(--accent); }
 .strip__row { display: flex; align-items: flex-start; gap: 8px; margin-top: 8px; }
-.strip__words { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; gap: 8px; min-height: 46px; max-height: 104px; overflow-y: auto; align-content: flex-start; }
+.strip__words { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; gap: 8px; height: var(--pad-h); overflow-y: auto; align-content: flex-start; }
 .strip__empty { align-self: center; font-size: var(--fs-caption); color: var(--text-2); }
 .strip__btn { flex: none; width: 44px; height: 44px; display: grid; place-items: center; border-radius: var(--r-small); background: var(--chip); }
 .strip__btn:disabled { opacity: 0.45; }

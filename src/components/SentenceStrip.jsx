@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { DndContext, closestCenter, PointerSensor, KeyboardSensor, useSensor, useSensors } from '@dnd-kit/core'
 import { SortableContext, horizontalListSortingStrategy, sortableKeyboardCoordinates, useSortable } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
-import { IconBackspace, IconClose } from './Icons'
+import { IconClose } from './Icons'
 
 function Chip({ word, last }) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: word.uid })
@@ -16,7 +16,7 @@ function Chip({ word, last }) {
   )
 }
 
-export default function SentenceStrip({ words, onClear, onRemoveLast, onReorder }) {
+export default function SentenceStrip({ words, onClear, onReorder }) {
   const { t } = useTranslation()
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
@@ -43,10 +43,7 @@ export default function SentenceStrip({ words, onClear, onRemoveLast, onReorder 
             </SortableContext>
           </DndContext>
         </div>
-        <button type="button" className="strip__btn" onClick={onRemoveLast} disabled={!words.length} aria-label={t('board.removeLast')}>
-          <IconBackspace size={22} />
-        </button>
-        <button type="button" className="strip__btn" onClick={onClear} disabled={!words.length} aria-label={t('board.clear')}>
+        <button type="button" className="strip__btn" onClick={onClear} disabled={!words.length} aria-label={t('board.clear')} title={t('board.clear')}>
           <IconClose size={22} />
         </button>
       </div>

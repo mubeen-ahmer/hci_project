@@ -13,6 +13,9 @@
     --fs-caption: 15px;
     --fs-over: 13px;
   }
+  :root { --pad-h: 120px; }
+  [data-pad='small'] { --pad-h: 72px; }
+  [data-pad='large'] { --pad-h: 200px; }
   .app { max-width: 1100px; }
 
   /* header, body, footer: content stays in a readable column */
@@ -40,12 +43,12 @@
   .topbar { padding: 16px 24px; }
   .strip { margin: 16px 24px; padding: 18px 20px; }
   .strip__title { font-size: 12px; }
-  .strip__words { min-height: 76px; max-height: 176px; gap: 10px; }
+  .strip__words { gap: 10px; }
   .strip__empty { font-size: var(--fs-body); }
   .strip__btn { width: 56px; height: 56px; }
   .word { min-width: 72px; min-height: 58px; padding: 0 20px; }
   .current-message { margin: 16px 24px 0; padding: 16px 20px; }
-  .current-message__text { font-size: 26px; min-height: 36px; }
+  .current-message__text { font-size: 26px; }
   .board-scroll { padding: 8px 24px 24px; gap: 18px; }
   .symbol-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
   .drag-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }

@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next'
 import Screen from '../components/Screen'
 import PinPad from '../components/PinPad'
 import { IconAlert } from '../components/Icons'
-import { useAuthStore } from '../store/useAuthStore'
+import { selectUserId, useAuthStore } from '../store/useAuthStore'
 import { useUiStore } from '../store/useUiStore'
 import * as api from '../lib/api'
 import { cache } from '../lib/cache'
@@ -16,7 +16,8 @@ export default function CaregiverPinPage() {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const profile = useAuthStore((s) => s.profile)
-  const userId = useAuthStore((s) => s.session?.user?.id)
+  const userId = useAuthStore(selectUserId)
+  const guest = useAuthStore((s) => s.guest)
   const markHasPin = useAuthStore((s) => s.markHasPin)
   const unlockPin = useUiStore((s) => s.unlockPin)
 
@@ -26,6 +27,7 @@ export default function CaregiverPinPage() {
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
   const [lockedUntil, setLockedUntil] = useState(0)
+  const [fails, setFails] = useState(0)
   const [now, setNow] = useState(Date.now())
 
   useEffect(() => {
@@ -41,7 +43,26 @@ export default function CaregiverPinPage() {
   const lockedSecs = Math.max(0, Math.ceil((lockedUntil - now) / 1000))
   const title = mode === 'enter' ? t('pin.enterTitle') : mode === 'create' ? t('pin.createTitle') : t('pin.confirmTitle')
 
+  // Guests have no server: the PIN is checked on this device, with the same 5-tries / 30-second lock.
+  async function verifyLocal() {
+    if (cache.get(`pin:${userId}`) === (await hashPin(userId, pin))) {
+      unlockPin()
+      return
+    }
+    if (fails + 1 >= 5) {
+      setFails(0)
+      setLockedUntil(Date.now() + 30000)
+      setNow(Date.now())
+      setError(t('pin.locked', { s: 30 }))
+    } else {
+      setFails(fails + 1)
+      setError(t('pin.wrong', { n: 4 - fails }))
+    }
+    setPin('')
+  }
+
   async function verify() {
+    if (guest) return verifyLocal()
     try {
       const r = await api.verifyPin(pin)
       if (r.ok) {
@@ -78,7 +99,7 @@ export default function CaregiverPinPage() {
         if (pin !== first) {
           setError(t('pin.mismatch')); setPin(''); setFirst(''); setMode('create')
         } else {
-          await api.setPin(pin)
+          if (!guest) await api.setPin(pin)
           markHasPin()
           const h = await hashPin(userId, pin)
           if (h) cache.set(`pin:${userId}`, h)
