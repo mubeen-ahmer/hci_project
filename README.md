@@ -1,105 +1,96 @@
-<!-- talkboard/README.md -->
-# Talk Board
+# TalkBoard
 
-Urdu and English communication board for non-verbal users. React + Vite + Supabase.
+An Urdu and English picture communication board for non-verbal users, with a PIN-protected caregiver area.
 
-## 1. Requirements
+Course project for Applied Human Computer Science (CS3014), FAST-NUCES Chiniot-Faisalabad, Fall 2026.
+
+- **Live app:** https://hci-project-sand.vercel.app/
+- **Built with:** React 19, Vite, Zustand, React Router, i18next, dnd-kit, Supabase (Auth, Postgres, Storage)
+
+## Test login
+
+| Email | Password |
+|---|---|
+| test@ms.pk | 12345678 |
+
+When asked for the caregiver PIN, use the PIN set for this account: `1290`.
+
+You can also try the app without an account: on the first screen choose **Continue without an account**.
+
+## Run the app
+
+### 1. Requirements
 
 - Node.js 20 or newer
 - A free Supabase project (https://supabase.com)
+- Chrome or Edge (needed for speech). Urdu speech needs an Urdu voice installed on the device.
 
-## 2. Install
-
-New project:
+### 2. Install
 
 ```bash
-npm create vite@latest talkboard -- --template react
-cd talkboard
+git clone https://github.com/mubeen-ahmer/hci_project.git
+cd hci_project
 npm install
-npm install react-router-dom zustand i18next react-i18next @supabase/supabase-js @dnd-kit/core @dnd-kit/sortable @dnd-kit/utilities
-npm install -D vite-plugin-pwa
-rm -rf src/assets src/App.css src/index.css public/vite.svg
-mkdir -p src/components src/pages src/lib src/store src/hooks src/i18n src/styles supabase
 ```
 
-Cloned repository: run `npm install` only.
+### 3. Set up Supabase
 
-## 3. Put the files in place
-
-The first line of every file says where it goes. Final layout:
-
-```
-talkboard/
-  index.html            vite.config.js        vercel.json        .env.local
-  public/favicon.svg
-  src/main.jsx          src/App.jsx
-  src/components/       Button, Field, Dialog, Toast, Notice, OfflineBanner, StateBlock, Switch,
-                        SegmentedChoice, PinPad, SymbolCard, SymbolIcon, SentenceStrip,
-                        EmergencyBar, SoundToggle, CameraCapture, LoginRequired, Screen, CropView, Icons, RouteGuards
-  src/pages/            17 *Page.jsx files
-  src/lib/              ids, guest, cache, supabaseClient, errors, pin, weeks, calibration, boardText,
-                        emergency, defaultBoards, speech, api, usageQueue
-  src/store/            useAuthStore, useBoardStore, useMessageStore, useUiStore
-  src/hooks/            useOnlineSync, useSpeak
-  src/i18n/             index.js, en.js, ur.js
-  src/styles/           tokens.css, base.css, components.css, screens.css, responsive.css
-  supabase/             01_tables.sql, 02_security_rls.sql, 03_functions.sql, 04_storage.sql
-```
-
-Replace the Vite defaults: `index.html`, `vite.config.js` and `src/main.jsx`. Delete the old `src/App.jsx` and use the new one.
-
-## 4. Supabase setup
-
-1. Create a project. Wait until it finishes starting.
-2. Open **SQL Editor** and run these files one at a time, in order. Each should end with "Success":
+1. Create a Supabase project.
+2. In **SQL Editor**, run these files in order. Each one should end with "Success".
    1. `supabase/01_tables.sql`
    2. `supabase/02_security_rls.sql`
    3. `supabase/03_functions.sql`
    4. `supabase/04_storage.sql`
-3. Open **Authentication → Providers**, keep **Email** enabled. For development, turn off **Confirm email** so sign-up signs you in straight away. Turn it back on before the final demo only if you want the confirmation flow.
-4. Open **Storage** and check that a private bucket named `symbol-photos` exists (created by `04_storage.sql`).
-5. Open **Project Settings → API** and copy the **Project URL** and the **anon public** key.
+3. In **Authentication → Providers**, keep **Email** on. Turn off **Confirm email** if you want sign-up to sign you in straight away.
+4. In **Project Settings → API**, copy the **Project URL** and the **anon public** key.
 
-## 5. Environment variables
+### 4. Add environment variables
 
-Create `.env.local` in the project root:
+Create a file named `.env.local` in the project folder:
 
 ```
 VITE_SUPABASE_URL=https://YOUR-PROJECT.supabase.co
 VITE_SUPABASE_ANON_KEY=your-anon-public-key
 ```
 
-Never commit this file. Never use the `service_role` key in the app. Restart `npm run dev` after changing it.
+This file is not committed to GitHub. Never use the `service_role` key in the app.
 
-## 6. Run
+### 5. Start
 
 ```bash
 npm run dev
 ```
 
-Open the printed address. Phone layout is up to 502 px wide; from 768 px up the tablet and desktop layout is used. Resize the window to see both.
+Open the address shown in the terminal (usually http://localhost:5173).
 
-Use **Chrome or Edge** for speech. Urdu speech needs an Urdu voice installed on the device.
+Other commands: `npm run build` makes a production build, and `npm run preview` serves that build.
 
-## 7. First run checklist
+## Try the three core tasks
 
-1. Create an account, then complete setup: role and language, profile, caregiver PIN, touch check.
-2. On the board, tap a symbol (it is spoken straight away), try the **Mute** button, then try an emergency button.
-3. Open the caregiver area (gear icon), enter the PIN you created in setup, then add a custom symbol with a photo.
-4. Turn the network off in DevTools to check the offline banner and offline messages.
-5. Guest mode: on the first screen choose **Continue without an account**. Setup, boards, settings and the PIN work with no internet. **Usage history** and **Add symbol** ask you to sign in.
+1. **Set up (T1):** create an account, then finish the four setup steps: role and language, profile, caregiver PIN, touch check.
+2. **Speak a message (T2):** on the board, tap **Drink**, then **Water**. Each symbol is spoken when tapped. Press **Show** to see the message full screen. The red bar at the bottom speaks an emergency phrase in one tap.
+3. **Add a symbol (T3):** tap the gear icon, enter the PIN, open **Edit boards → Add symbol**, choose a photo, name it and save.
 
-## 8. Deploy (optional, for the live app link)
+To see the offline state, turn the network off in the browser's DevTools.
 
-1. Push the project to GitHub (`.env.local` stays out of the repo).
-2. Import the repo in Vercel (framework: Vite).
-3. Add `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` under **Settings → Environment Variables** before the first deploy. They are baked in at build time, so redeploy after changing them.
-4. In Supabase, open **Authentication → URL Configuration** and add the Vercel address as the **Site URL**.
+## Who built what
 
-## 9. Test login
+| Roll Number | Name | Contribution |
+|---|---|---|
+| 24F-3024 | Moiz-Ul-Islam (Group Leader) | Figma design and report writing |
+| 24F-0604 | Mubeen Ahmer | Front end, back end, database and authentication |
+| 24F-0709 | Irtiza Ahmad | Figma design and report writing |
 
-Add your own test account here before submission: `email` / `password`.
+## Project structure
 
-## 10. Who built what
+```
+src/pages/       one file per screen
+src/components/  shared UI components (buttons, fields, dialogs, symbol cards)
+src/store/       app state (auth, boards, message, UI)
+src/lib/         Supabase calls, speech, offline cache, PIN, helpers
+src/i18n/        English and Urdu text
+src/styles/      design tokens and styles from the Figma design system
+supabase/        database tables, security rules, functions and storage
+```
 
-Add the three members and their Phase 4 contributions here.
+More detail on screens, routes and states is in `PROJECT_INFO.md`.

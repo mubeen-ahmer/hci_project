@@ -182,7 +182,7 @@ Exact column names are in `supabase/01_tables.sql`.
 
 ## 11. AI and credits (Section 1 declaration)
 
-- Generative AI (Claude) was used to plan features and to write the React code and SQL. The team reviewed and tested the output. Declare the tool, purpose and prompts in Section 1.
+- Generative AI (Claude) was used to plan features and to write the code. The team reviewed and tested the output. Declare the tool, purpose and prompts in Section 1.
 - Credit Google Fonts (Inter, Noto Naskh Arabic) and the icon source in the references.
 
 ## 12. HCI and accessibility checks (for Sections 2 and 5)
